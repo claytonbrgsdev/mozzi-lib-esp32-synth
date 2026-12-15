@@ -1,0 +1,51 @@
+name: Firmware build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep these in sync with the "Build" section of the README.
+  ESP32_CORE_VERSION: "3.3.13"
+  ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Cache Arduino core and libraries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-esp32-${{ env.ESP32_CORE_VERSION }}-${{ hashFiles('.github/workflows/firmware-build.yml') }}
+
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install "esp32:esp32@${ESP32_CORE_VERSION}"
+
+      - name: Install libraries
+        run: >
+          arduino-cli lib install
+          "Mozzi@2.0.4"
+          "Adafruit GFX Library@2.0.1"
+          "Adafruit SSD1306@2.5.18"
+          "TM1638plus@2.2.0"
+
+      - name: Compile all sketches
+        run: ./scripts/compile-all.sh

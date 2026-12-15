@@ -237,6 +237,39 @@ Ticks por Step
 
 ---
 
+## 🛠️ Build
+
+[![Firmware build](https://github.com/claytonbrgsdev/mozzi-lib-esp32-synth/actions/workflows/firmware-build.yml/badge.svg)](https://github.com/claytonbrgsdev/mozzi-lib-esp32-synth/actions/workflows/firmware-build.yml)
+
+Versões testadas (as mesmas que o CI usa):
+
+| Item | Versão |
+| ---- | ------ |
+| Core `esp32:esp32` (placa `esp32:esp32:esp32`) | 3.3.13 |
+| Mozzi | 2.0.4 |
+| Adafruit GFX Library | 2.0.1 |
+| Adafruit SSD1306 | 2.5.18 |
+| TM1638plus | 2.2.0 |
+
+Com [arduino-cli](https://arduino.github.io/arduino-cli/):
+
+```bash
+arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32@3.3.13
+arduino-cli lib install "Mozzi@2.0.4" "Adafruit GFX Library@2.0.1" "Adafruit SSD1306@2.5.18" "TM1638plus@2.2.0"
+
+# compilar só o firmware
+arduino-cli compile --fqbn esp32:esp32:esp32 esp32_synth
+
+# compilar firmware, sketch de referência e todos os sketches de debug (o que o CI roda)
+./scripts/compile-all.sh
+```
+
+A saída de áudio é definida em `esp32_synth/Config.h` (`MOZZI_AUDIO_MODE = MOZZI_OUTPUT_INTERNAL_DAC`, GPIO25).
+
+---
+
 ## 🚀 Próximos Passos
 
 * Integração lógica do MUX #2
