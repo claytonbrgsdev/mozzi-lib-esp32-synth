@@ -1,7 +1,7 @@
 #include <Arduino.h>
 
 #include "Config.h"     // antes
-#include <MozziGuts.h>  // SOMENTE AQUI (apenas no .ino)
+#include <Mozzi.h>      // SOMENTE AQUI (apenas no .ino)
 
 #include "Pins.h"
 #include "Types.h"
@@ -221,8 +221,10 @@ void updateControl() {
   gAudio.updateControlAudioSide();
 }
 
-int updateAudio() {
-  return gAudio.updateAudio();
+AudioOutput updateAudio() {
+  // Valor cru (já na faixa de 8 bits do DAC interno), sem reescala:
+  // mesmo comportamento do int que o modo de compatibilidade do MozziGuts.h aceitava.
+  return MonoOutput(gAudio.updateAudio());
 }
 
 void loop() {

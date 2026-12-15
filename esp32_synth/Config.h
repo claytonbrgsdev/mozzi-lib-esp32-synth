@@ -1,7 +1,14 @@
 #pragma once
 
-// ===== Mozzi rates =====
-// Defina aqui para todos os módulos poderem usar SEM incluir MozziGuts.h
+// ===== Mozzi config (Mozzi 2.x) =====
+// Defina aqui para todos os módulos poderem usar SEM incluir Mozzi.h
+#include <MozziConfigValues.h>
+
+// Saída: DAC interno do ESP32 (GPIO25). Explícito para não depender do default da lib.
+#ifndef MOZZI_AUDIO_MODE
+  #define MOZZI_AUDIO_MODE MOZZI_OUTPUT_INTERNAL_DAC
+#endif
+
 #ifndef MOZZI_CONTROL_RATE
   #define MOZZI_CONTROL_RATE 128
 #endif
